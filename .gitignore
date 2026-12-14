@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.wrangler/
+site/.wrangler/
+dist/
+build/
+release-assets/
+*.egg-info/
+.DS_Store
+.publish.log
+.last-feed-deploy
+site/loop-report.json

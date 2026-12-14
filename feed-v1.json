@@ -1,0 +1,1 @@
+{"schema":1,"version":1,"checks":{"firewall":"medium","disk_encryption":"medium","aslr":"medium","home_permissions":"low"}}

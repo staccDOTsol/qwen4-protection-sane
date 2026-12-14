@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Protection view: defensive coverage states, verified ratio badges, mode contract, and passive discovery.">
+<title>Qwen4 Protection · Protection view</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="view.css">
+<script type="module" src="protection.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><span class="mark" aria-hidden="true">◈</span> Qwen4 Protection</a>
+<nav class="head-links"><a class="head-link" href="./">Download &amp; Install</a><a class="head-link" href="https://github.com/staccDOTsol/qwen4-protection-sane">Source</a></nav></header>
+<main>
+<section class="install">
+<div class="view-head">
+<div>
+<p class="eyebrow"><span class="dot"></span>PROTECTION</p>
+<h2>Protection view</h2>
+<p class="fine">Exactly what the last defensive loop cycle reported. Raw states, real denominators, nothing collapsed.</p>
+</div>
+<div class="live" id="live-wrap" hidden><span class="pulse" aria-hidden="true"></span><span id="live-stamp">live</span></div>
+</div>
+<p id="report-error" class="fine" hidden></p>
+<div class="tiles" aria-live="polite">
+<div class="tile t-ok"><span class="n" id="count-protected">0</span><small>protected</small></div>
+<div class="tile t-warn"><span class="n" id="count-action">0</span><small>needs action</small></div>
+<div class="tile t-bad"><span class="n" id="count-uncovered">0</span><small>not covered</small></div>
+<div class="tile t-info"><span class="n" id="tile-cover">—</span><small>coverage</small><div class="bar"><i id="tile-cover-bar" style="width:0%"></i></div></div>
+<div class="tile t-info"><span class="n" id="tile-devices">0</span><small>observed devices</small></div>
+</div>
+<div class="mode-strip">
+<span class="mode-big">Mode <span id="cta-mode" class="cta">…</span></span>
+<span class="chip">egress <b id="egress">…</b></span>
+<span class="cta-select" role="group" aria-label="Defensive mode contract">
+<button type="button" id="cta-defen" class="cta-btn" hidden aria-pressed="false">defen</button>
+</span>
+</div>
+<pre id="contract" class="contract" hidden></pre>
+<p id="apply-cmd" class="fine" hidden></p>
+<div class="loop stack">
+<p class="eyebrow">COVERAGE</p>
+<ul id="coverage" hidden></ul>
+</div>
+<div class="loop stack">
+<p class="eyebrow">RATIOS (VERIFIED RECEIPTS ONLY)</p>
+<div id="ratios" class="badges" hidden></div>
+</div>
+<div class="loop stack">
+<p class="eyebrow">DISCOVERY (OBSERVATION ONLY)</p>
+<ul id="discovery" hidden></ul>
+</div>
+</section>
+</main>
+<footer><span>Qwen4 Protection (defensive edition)</span><a class="head-link" href="https://github.com/staccDOTsol/qwen4-protection-sane">staccDOTsol/qwen4-protection-sane</a></footer>
+</body></html>

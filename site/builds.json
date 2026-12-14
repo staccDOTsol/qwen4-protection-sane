@@ -1,0 +1,30 @@
+{
+  "mac-arm64": {
+    "status": "planned",
+    "detail": "Signed macOS Apple silicon build (tar.gz, defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "mac-x64": {
+    "status": "planned",
+    "detail": "Intel Mac compatibility has not been verified. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "win-x64": {
+    "status": "planned",
+    "detail": "Signed Windows x64 build (zip, fleet CLI; protection loop requires POSIX) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "win-arm64": {
+    "status": "planned",
+    "detail": "Signed Windows ARM64 build (zip, fleet CLI; protection loop requires POSIX) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "linux-x64": {
+    "status": "planned",
+    "detail": "Signed Linux amd64 .deb package (defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "linux-arm64": {
+    "status": "planned",
+    "detail": "Signed Linux arm64 .deb package (defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+  },
+  "ios": {
+    "status": "planned",
+    "detail": "iPhone companion flow; not a downloadable host build."
+  }
+}

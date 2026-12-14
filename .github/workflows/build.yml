@@ -1,0 +1,191 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Action pins (resolved 2026-12-14 via `gh api repos/<r>/commits/<tag>`):
+#   actions/checkout v7.0.1, actions/setup-python v7.1.0, actions/setup-node v7.2.0,
+#   actions/upload-artifact v7.0.2, actions/download-artifact v8.0.2,
+#   sigstore/cosign-installer v4.1.4 (cosign v3.1.6), actions/attest-build-provenance v4.2.2
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: linux-x64, os: ubuntu-latest, format: tar, deb: true, deb_arch: amd64}
+          - {target: linux-arm64, os: ubuntu-24.04-arm, format: tar, deb: true, deb_arch: arm64}
+          - {target: macos-universal, os: macos-latest, format: tar, deb: false, deb_arch: ""}
+          - {target: windows-x64, os: windows-latest, format: zip, deb: false, deb_arch: ""}
+          - {target: windows-arm64, os: windows-11-arm, format: zip, deb: false, deb_arch: ""}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write       # Sigstore keyless (cosign) + attestation OIDC
+      attestations: write   # actions/attest-build-provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Python test suite
+        shell: bash
+        run: python -m unittest discover -v
+      - name: Site checks
+        shell: bash
+        run: |
+          node --check site/install.js
+          node --check site/protection.js
+          node --test tests/site.test.cjs
+      - name: Build Debian package (Linux, per-arch)
+        if: matrix.deb
+        shell: bash
+        run: |
+          sh packaging/build-deb.sh dist "${{ matrix.deb_arch }}"
+          sh packaging/check-deb.sh "${{ matrix.deb_arch }}"
+      - name: Build multi-arch archive
+        shell: bash
+        run: python packaging/build.py --target "${{ matrix.target }}" --out dist
+      - name: Sign artifacts with GPG (activates with LINUX_GPG_PRIVATE_KEY secret)
+        shell: bash
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+        run: |
+          if [ -z "${LINUX_GPG_PRIVATE_KEY:-}" ]; then
+            echo "no LINUX_GPG_PRIVATE_KEY secret; skipping GPG .asc (Sigstore bundle + attestation still apply)"
+            exit 0
+          fi
+          # Detached .asc per artifact. dpkg-sig was removed in Ubuntu 24.04,
+          # so sign with plain gpg; users verify with: gpg --verify <file>.asc <file>
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$LINUX_GPG_PRIVATE_KEY" | gpg --batch --yes --pinentry-mode loopback ${LINUX_GPG_PASSPHRASE:+--passphrase "$LINUX_GPG_PASSPHRASE"} --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')
+          shopt -s nullglob
+          for d in dist/*.deb dist/*.tar.gz dist/*.zip; do
+            gpg --batch --yes --pinentry-mode loopback ${LINUX_GPG_PASSPHRASE:+--passphrase "$LINUX_GPG_PASSPHRASE"} -u "$key" --output "$d.asc" --detach-sign "$d"
+            gpg --verify "$d.asc" "$d"
+          done
+          ls -la dist/*.asc
+          rm -rf "$GNUPGHOME"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Sigstore keyless sign (cosign sign-blob, *.sigstore.json)
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.deb dist/*.tar.gz dist/*.zip)
+          [ ${#files[@]} -gt 0 ] || { echo "no artifacts to sign"; exit 1; }
+          for f in "${files[@]}"; do
+            cosign sign-blob --yes --bundle "$f.sigstore.json" "$f"
+            cosign verify-blob --bundle "$f.sigstore.json" \
+              --certificate-identity "${GITHUB_SERVER_URL}/${GITHUB_WORKFLOW_REF}" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$f"
+          done
+          ls -la dist/*.sigstore.json
+      - name: GitHub build provenance attestation (SLSA)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.tar.gz
+            dist/*.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qwen4-protection-sane-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.deb
+            dist/*.asc
+            dist/*.sha256
+            dist/*.sigstore.json
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create/upload GitHub release
+      id-token: write       # Sigstore keyless + attestation OIDC
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release-assets
+      - name: Checksums
+        shell: bash
+        run: |
+          cd release-assets
+          # Flat checksums keyed by the exact uploaded basename: assets upload
+          # flat (release-assets/*/*), so './<artifact>/file' paths would never
+          # verify against a flat release download.
+          : > SHA256SUMS
+          find . -type f ! -name 'SHA256SUMS*' -print0 | sort -z | \
+            while IFS= read -r -d '' f; do (cd "$(dirname "$f")" && sha256sum "$(basename "$f")"); done >> SHA256SUMS
+          cat SHA256SUMS
+      - name: Sign SHA256SUMS with GPG (activates with LINUX_GPG_PRIVATE_KEY secret)
+        shell: bash
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+        run: |
+          if [ -z "${LINUX_GPG_PRIVATE_KEY:-}" ]; then
+            echo "no LINUX_GPG_PRIVATE_KEY secret; skipping SHA256SUMS.asc"
+            exit 0
+          fi
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$LINUX_GPG_PRIVATE_KEY" | gpg --batch --yes --pinentry-mode loopback ${LINUX_GPG_PASSPHRASE:+--passphrase "$LINUX_GPG_PASSPHRASE"} --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')
+          gpg --batch --yes --pinentry-mode loopback ${LINUX_GPG_PASSPHRASE:+--passphrase "$LINUX_GPG_PASSPHRASE"} -u "$key" --armor --output release-assets/SHA256SUMS.asc --detach-sign release-assets/SHA256SUMS
+          gpg --verify release-assets/SHA256SUMS.asc release-assets/SHA256SUMS
+          rm -rf "$GNUPGHOME"
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Sigstore keyless sign SHA256SUMS
+        shell: bash
+        run: |
+          cosign sign-blob --yes --bundle release-assets/SHA256SUMS.sigstore.json release-assets/SHA256SUMS
+          cosign verify-blob --bundle release-assets/SHA256SUMS.sigstore.json \
+            --certificate-identity "${GITHUB_SERVER_URL}/${GITHUB_WORKFLOW_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com release-assets/SHA256SUMS
+      - name: Attest SHA256SUMS
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/SHA256SUMS
+      - name: GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          sums=(release-assets/SHA256SUMS release-assets/SHA256SUMS.asc release-assets/SHA256SUMS.sigstore.json)
+          have=()
+          for f in "${sums[@]}"; do [ -e "$f" ] && have+=("$f"); done
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release-assets/*/* "${have[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release-assets/*/* "${have[@]}" --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi
