@@ -7,6 +7,9 @@ trap 'rm -rf "$testroot"' EXIT HUP INT TERM
 sh packaging/build-deb.sh "$testroot/artifact" "$arch"
 (cd "$testroot/artifact"; sha256sum -c ./*.deb.sha256)
 dpkg-deb -x "$testroot"/artifact/*.deb "$testroot/extracted"
+# Snapshot the shipped payload BEFORE running launchers: running them makes
+# python write __pycache__ next to the modules (-I ignores PYTHONDONTWRITEBYTECODE).
+ls -A "$testroot/extracted/usr/lib/qwen4-protection-sane" > "$testroot/modules.txt"
 prog="$testroot/extracted/usr/bin/qwen4-protection-sane"
 fleet="$testroot/extracted/usr/bin/qwen4-fleet"
 state="$testroot/state"
@@ -42,8 +45,7 @@ expected_modules = {
     "version.py",
     "workers.py",
 }
-lib_dir = root / "extracted/usr/lib/qwen4-protection-sane"
-actual_modules = {p.name for p in lib_dir.iterdir()}
+actual_modules = set((root / "modules.txt").read_text().split())
 assert actual_modules == expected_modules, (
     f"module allowlist mismatch: extra={sorted(actual_modules - expected_modules)} "
     f"missing={sorted(expected_modules - actual_modules)}"
