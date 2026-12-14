@@ -1,30 +1,59 @@
 {
   "mac-arm64": {
-    "status": "planned",
-    "detail": "Signed macOS Apple silicon build (tar.gz, defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "status": "released",
+    "verified": true,
+    "sha256": "27f34808553f5095d362e860497bd727e65249522778c15fcc81dd1eb3f051f3",
+    "path": "downloads/qwen4-protection-sane_1.0.0_macos-universal.tar.gz",
+    "sha256_file": "downloads/qwen4-protection-sane_1.0.0_macos-universal.tar.gz.sha256",
+    "sigstore": "downloads/qwen4-protection-sane_1.0.0_macos-universal.tar.gz.sigstore.json",
+    "detail": "macOS universal tar.gz (Apple silicon + Intel), defensive loop + fleet CLI, v1.0.0. Portable stdlib Python (needs Python 3.10+). Signed: Sigstore keyless bundle, GitHub SLSA attestation, SSH-signed SHA256SUMS. Not an Apple Developer ID or Authenticode installer."
   },
   "mac-x64": {
     "status": "planned",
-    "detail": "Intel Mac compatibility has not been verified. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "detail": "Intel Mac not CI-verified yet. The Apple silicon archive is universal Python; use it at your own discretion. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
   },
   "win-x64": {
-    "status": "planned",
-    "detail": "Signed Windows x64 build (zip, fleet CLI; protection loop requires POSIX) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "status": "released",
+    "verified": true,
+    "sha256": "afd1aa89bf9b75017dcebbefe48dc2362296bd4b3bf6db708cf366fc7c96fb71",
+    "path": "downloads/qwen4-protection-sane_1.0.0_windows-x64.zip",
+    "sha256_file": "downloads/qwen4-protection-sane_1.0.0_windows-x64.zip.sha256",
+    "sigstore": "downloads/qwen4-protection-sane_1.0.0_windows-x64.zip.sigstore.json",
+    "detail": "Windows x64 zip, fleet CLI (protection loop needs a POSIX host), v1.0.0. Portable stdlib Python (needs Python 3.10+). Signed: Sigstore keyless bundle, GitHub SLSA attestation, SSH-signed SHA256SUMS. Not an Apple Developer ID or Authenticode installer."
   },
   "win-arm64": {
-    "status": "planned",
-    "detail": "Signed Windows ARM64 build (zip, fleet CLI; protection loop requires POSIX) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "status": "released",
+    "verified": true,
+    "sha256": "d5bfcf06f4965c239c2cff534bf0ee23a6ad48eb7974b07227cfd34d0b4f1ae3",
+    "path": "downloads/qwen4-protection-sane_1.0.0_windows-arm64.zip",
+    "sha256_file": "downloads/qwen4-protection-sane_1.0.0_windows-arm64.zip.sha256",
+    "sigstore": "downloads/qwen4-protection-sane_1.0.0_windows-arm64.zip.sigstore.json",
+    "detail": "Windows ARM64 zip, fleet CLI (protection loop needs a POSIX host), v1.0.0. Portable stdlib Python (needs Python 3.10+). Signed: Sigstore keyless bundle, GitHub SLSA attestation, SSH-signed SHA256SUMS. Not an Apple Developer ID or Authenticode installer."
   },
   "linux-x64": {
-    "status": "planned",
-    "detail": "Signed Linux amd64 .deb package (defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "status": "released",
+    "verified": true,
+    "sha256": "dfc98852c4dc1e940b0cc7f773f6c0a451f9fc639bf13620248346b8035a6f9c",
+    "path": "downloads/qwen4-protection-sane_1.0.0_amd64.deb",
+    "sha256_file": "downloads/qwen4-protection-sane_1.0.0_amd64.deb.sha256",
+    "sigstore": "downloads/qwen4-protection-sane_1.0.0_amd64.deb.sigstore.json",
+    "detail": "Linux amd64 .deb, defensive loop + fleet CLI, v1.0.0. Portable stdlib Python (needs Python 3.10+). Signed: Sigstore keyless bundle, GitHub SLSA attestation, SSH-signed SHA256SUMS. Not an Apple Developer ID or Authenticode installer."
   },
   "linux-arm64": {
-    "status": "planned",
-    "detail": "Signed Linux arm64 .deb package (defensive loop + fleet CLI) is pending verification. Source: https://github.com/staccDOTsol/qwen4-protection-sane"
+    "status": "released",
+    "verified": true,
+    "sha256": "6be081c45deac0f512194edcbf2525f3fcc6e3f75fd32ab38955a5b8bfbd0398",
+    "path": "downloads/qwen4-protection-sane_1.0.0_arm64.deb",
+    "sha256_file": "downloads/qwen4-protection-sane_1.0.0_arm64.deb.sha256",
+    "sigstore": "downloads/qwen4-protection-sane_1.0.0_arm64.deb.sigstore.json",
+    "detail": "Linux arm64 .deb, defensive loop + fleet CLI, v1.0.0. Portable stdlib Python (needs Python 3.10+). Signed: Sigstore keyless bundle, GitHub SLSA attestation, SSH-signed SHA256SUMS. Not an Apple Developer ID or Authenticode installer."
   },
   "ios": {
     "status": "planned",
     "detail": "iPhone companion flow; not a downloadable host build."
-  }
+  },
+  "sums": "downloads/SHA256SUMS",
+  "sums_sig": "downloads/SHA256SUMS.sig",
+  "allowed_signers": "downloads/allowed_signers",
+  "release_url": "https://github.com/staccDOTsol/qwen4-protection-sane/releases/tag/v1.0.0"
 }
