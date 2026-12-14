@@ -245,6 +245,11 @@ const FIXTURE = {
   mode_capabilities: ["authenticated_inventory","blue_challenge_fix_verify"],
 };
 
+test("protection page has no inline style attributes (strict CSP)",()=>{
+  assert.doesNotMatch(page,/\sstyle=/);
+  assert.doesNotMatch(entry,/\sstyle=/);
+});
+
 test("protection page links the script and carries defensive view ids",()=>{
   assert.match(page,/src="protection\.js"/);
   assert.match(page,/staccDOTsol\/qwen4-protection-sane/);
@@ -348,6 +353,11 @@ test("protection view renders the defensive report and the honest no-report stat
   const missing = await mountProtection(null,false);
   assert.equal(missing["report-error"].hidden,false);
   assert.match(missing["report-error"].textContent,/No loop report published yet/);
-  for (const id of ["coverage","ratios","discovery","contract","apply-cmd"])
+  for (const id of ["coverage","ratios","discovery"])
     assert.equal(missing[id].hidden,true,id);
+  // Contract is spec constants: rendered on first load even with no report.
+  assert.equal(missing["cta-defen"].hidden,false);
+  assert.equal(missing["contract"].hidden,false);
+  assert.match(missing["contract"].textContent,/defen contract/);
+  assert.match(missing["apply-cmd"].textContent,/--mode defen/);
 });

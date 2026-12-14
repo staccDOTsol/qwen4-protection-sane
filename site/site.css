@@ -37,7 +37,7 @@ ul#coverage,ul#discovery{margin:0;padding:0;list-style:none}
 .v-label{font:700 .7rem ui-monospace,monospace;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
 .v-sha,.verify-cmd{font:.78rem/1.45 ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3em .6em}
 .v-sha{cursor:copy}
-.verify-cmd{display:block;overflow-x:auto;white-space:nowrap;color:var(--muted);padding:.55em .75em}
+.verify-cmd{display:block;box-sizing:border-box;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--muted);padding:.55em .75em}
 .sidecars{display:flex;flex-wrap:wrap;gap:.45rem}
 .sidecar{font:700 .72rem ui-monospace,monospace;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.3em .75em;text-decoration:none}
 .sidecar:hover{border-color:var(--accent)}

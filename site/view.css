@@ -16,7 +16,7 @@
 .t-bad .n{color:#f28b8b}.t-bad::after{background:#f28b8b}
 .t-info .n{color:#7fd4f2}.t-info::after{background:#7fd4f2}
 .bar{height:4px;background:#0a1213;border-radius:2px;margin-top:9px;overflow:hidden}
-.bar i{display:block;height:100%;background:currentColor;border-radius:2px;transition:width .4s}
+.bar i{display:block;width:0;height:100%;background:currentColor;border-radius:2px;transition:width .4s}
 
 .mode-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .mode-big{font:800 1.05rem ui-monospace,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}

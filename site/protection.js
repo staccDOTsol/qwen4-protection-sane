@@ -108,12 +108,15 @@ function summarize(report) {
 if (typeof document !== "undefined" && document.querySelector) {
   const el = id => document.querySelector("#" + id);
   function renderMissing(what) {
-    for (const node of ["coverage", "ratios", "discovery", "contract", "apply-cmd"]) {
+    for (const node of ["coverage", "ratios", "discovery"]) {
       const n = el(node);
       if (n) { n.textContent = ""; n.hidden = true; }
     }
     const err = el("report-error");
     if (err) { err.hidden = false; err.textContent = what; }
+    // The contract is spec constants (mode.py), not report data: always shown.
+    wireDefen(true);
+    renderContract("defen");
   }
   function renderContract(mode) {
     const contract = MODE_CONTRACTS[mode];
@@ -132,22 +135,24 @@ if (typeof document !== "undefined" && document.querySelector) {
     return s;
   }
   let defenBtnWired = false;
+  function wireDefen(on) {
+    const defenBtn = el("cta-defen");
+    if (!defenBtn) return;
+    defenBtn.hidden = false;
+    defenBtn.setAttribute("aria-pressed", String(on));
+    defenBtn.className = "cta-btn" + (on ? " cta-on" : "");
+    if (!defenBtnWired) {
+      defenBtnWired = true;
+      defenBtn.addEventListener("click", () => renderContract("defen"));
+    }
+  }
   function render(view) {
     el("report-error").hidden = true;
     const modeEl = el("cta-mode");
     modeEl.textContent = view.mode ? view.mode : "unknown";
     modeEl.className = "cta" + (view.mode === "defen" ? " cta-defen" : "");
     el("egress").textContent = view.egressPolicy || "not published";
-    const defenBtn = el("cta-defen");
-    if (defenBtn) {
-      defenBtn.hidden = false;
-      defenBtn.setAttribute("aria-pressed", String(view.mode === "defen"));
-      defenBtn.className = "cta-btn" + (view.mode === "defen" ? " cta-on" : "");
-      if (!defenBtnWired) {
-        defenBtnWired = true;
-        defenBtn.addEventListener("click", () => renderContract("defen"));
-      }
-    }
+    wireDefen(view.mode === "defen");
     // Dashboard tiles: pinned counts plus guarded derived tiles.
     el("count-protected").textContent = String(view.counts.protected);
     el("count-action").textContent = String(view.counts.needs_action);
@@ -247,6 +252,9 @@ if (typeof document !== "undefined" && document.querySelector) {
   // Query suffix: pages.dev edge holds a stale pre-sane loop-report.json
   // (s-maxage 7d) at the bare path; local static servers ignore it.
   const REPORT_URL = "./loop-report.json?r=sane-1.0.0";
+  // Instant first paint: the defensive contract needs no report.
+  wireDefen(true);
+  renderContract("defen");
   function poll() {
     fetch(REPORT_URL, { cache: "no-cache" })
       .then(r => (r.ok ? r.json() : Promise.reject(new Error("report unavailable"))))
