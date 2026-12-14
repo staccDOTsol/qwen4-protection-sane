@@ -244,13 +244,16 @@ if (typeof document !== "undefined" && document.querySelector) {
     const secs = Math.max(0, Math.round((Date.now() - lastOk) / 1000));
     s.textContent = secs < 2 ? "live" : "updated " + secs + "s ago";
   }
+  // Query suffix: pages.dev edge holds a stale pre-sane loop-report.json
+  // (s-maxage 7d) at the bare path; local static servers ignore it.
+  const REPORT_URL = "./loop-report.json?r=sane-1.0.0";
   function poll() {
-    fetch("./loop-report.json", { cache: "no-cache" })
+    fetch(REPORT_URL, { cache: "no-cache" })
       .then(r => (r.ok ? r.json() : Promise.reject(new Error("report unavailable"))))
       .then(report => { lastOk = Date.now(); render(summarize(report)); stamp(); })
       .catch(() => {});
   }
-  fetch("./loop-report.json", { cache: "no-cache" })
+  fetch(REPORT_URL, { cache: "no-cache" })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error("report unavailable"))))
     .then(report => { lastOk = Date.now(); render(summarize(report)); stamp(); })
     .catch(() => renderMissing("No loop report published yet. Run the defensive protection loop on this host; the view renders exactly what the last cycle reported."));
