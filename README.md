@@ -1,3 +1,9 @@
+<a href="https://fullstacc.fun"><img src="https://fullstacc.fun/hero.svg" alt="FullStacc Radio — Night Shift 24/7. Listen live." width="100%"></a>
+
+▶ **[Listen live — FullStacc Radio 24/7](https://fullstacc.fun)** · [Embed the player](https://fullstacc.fun/embed) · [Stream URL](https://fullstacc.fun/stream)
+
+---
+
 # qwen4-protection-sane
 
 Defensive-only public edition of the Qwen4 Protection loop and fleet substrate (`https://github.com/staccDOTsol/qwen4-protection-sane`). See [SPEC.md](SPEC.md) for the specification and failure-mode acceptance criteria.
