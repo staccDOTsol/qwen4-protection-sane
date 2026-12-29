@@ -181,7 +181,7 @@ def publish_e2e_bundle(path, report, receipt_ledger, key):
         if receipt_ledger is not None else []
     bundle = {
         "bundle": E2E_BUNDLE_TRANSPORT,
-        "generated_at": int(time.time()),
+        "generated_at": time.time_ns(),
         "report_sha256": hashlib.sha256(
             json.dumps(report, sort_keys=True).encode("utf-8")).hexdigest(),
         "receipts": seal_envelope("receipt", receipts, key),
@@ -194,7 +194,7 @@ def cycle(root, posture, *, run_mode=Mode.DEFEN, discovery=None,
           nash_engine=None, nash_action="access",
           enrolled=None, grant_until=None, lan_info=None):
     require(run_mode is Mode.DEFEN, f"unsupported mode: {run_mode!r}")
-    now = int(time.time())
+    now = time.time_ns() // 1_000_000
     # The only built-in authorization source is this user-owned installation.
     # External management adapters must supply their own verified inventory and grants.
     authority = "current_user_install"
@@ -264,7 +264,7 @@ def cycle(root, posture, *, run_mode=Mode.DEFEN, discovery=None,
               "mode": run_mode.value, "mode_capabilities": sorted(capabilities(run_mode))}
     # F11: published ratios from verified receipts only, one window definition
     # for all three; empty denominators publish None, never a fabricated zero.
-    window = RatioWindow(max(0, now - staleness), now + 1,
+    window = RatioWindow(max(0, now - staleness * 1000), now + 1,
                          label=f"staleness-window-{staleness}s")
     report["ratios"] = {
         "window": window.label,

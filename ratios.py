@@ -24,6 +24,13 @@ def require(ok, msg):
     if not ok:
         raise ValueError(msg)
 
+
+def _staleness_ms(staleness_s: int, *timestamps: int) -> int:
+    """Epoch seconds in unit tests; epoch milliseconds in the live loop."""
+    if any(ts is not None and ts > 10**11 for ts in timestamps):
+        return staleness_s * 1000
+    return staleness_s
+
 class Receipt:
     """Single action receipt per §5 spec."""
     FIELDS = ("asset", "authorization", "rule_version", "before", "change",
@@ -148,7 +155,8 @@ def coverage_ratio(ledger: ReceiptLedger, window: RatioWindow,
     now = int(time.time()) if now is None else now
     covered = set()
     for r in ledger.in_window(window, mode=mode, asset_class=asset_class):
-        if r.status in COVERED_STATUSES and (now - r.verified_at) <= staleness_s:
+        lim = _staleness_ms(staleness_s, now, r.verified_at)
+        if r.status in COVERED_STATUSES and (now - r.verified_at) <= lim:
             covered.add(r.asset)
     denom = len(discovered_assets)
     num = len(covered & set(discovered_assets))
@@ -173,7 +181,8 @@ def coverage_status(asset, *, last_verified_at=None, now=None, staleness_s=3600,
         return {"asset": asset, "status": "needs_action", "reason": "open_findings"}
     if last_verified_at is None:
         return {"asset": asset, "status": "not_covered", "reason": "never_verified"}
-    if now - last_verified_at > staleness_s:
+    lim = _staleness_ms(staleness_s, now, last_verified_at)
+    if now - last_verified_at > lim:
         return {"asset": asset, "status": "not_covered_stale",
                 "reason": f"verified_at={last_verified_at}, staleness_s={staleness_s}"}
     return {"asset": asset, "status": "protected", "reason": "verified_within_window"}

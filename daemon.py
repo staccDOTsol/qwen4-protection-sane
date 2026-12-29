@@ -72,7 +72,7 @@ class OptionsStore:
 
     def save(self, options, *, now=None, actor="daemon"):
         validate_options(options.to_dict())
-        now = int(time.time()) if now is None else now
+        now = time.time_ns() if now is None else now
         previous = None
         if os.path.exists(self.path):
             with open(self.path, "r", encoding="utf-8") as fh:

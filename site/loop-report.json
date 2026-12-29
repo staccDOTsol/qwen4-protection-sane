@@ -1,0 +1,56 @@
+{
+  "denominators": {
+    "false_positives": 0,
+    "missed": 0,
+    "trials": 50
+  },
+  "negative_checks": {
+    "guard_disabled": {
+      "detected": false,
+      "detected_monotonic_ns": 39679908627416,
+      "detection_to_revert_ms": 0.0,
+      "item": {
+        "phase": "blue",
+        "status": "guard_disabled_no_cycle"
+      },
+      "kind": "negative_guard_disabled",
+      "reverted": false,
+      "reverted_monotonic_ns": 39679908627666
+    },
+    "untampered": {
+      "detected": false,
+      "detected_monotonic_ns": 39679909064416,
+      "detection_to_revert_ms": 4436.969,
+      "item": {
+        "mode": "0o600",
+        "phase": "blue",
+        "status": "pass"
+      },
+      "kind": "negative_untampered",
+      "reverted": false,
+      "reverted_monotonic_ns": 39684346033625
+    }
+  },
+  "p_h1_drift_revert": {
+    "base_commit": "ecec547d9fdd3e90e76210a4911d99edb00cd879",
+    "cell": "P-H1",
+    "claimed_max_ms": 52,
+    "claimed_median_ms": 28,
+    "claimed_missed_of_50": 0,
+    "cpu": "Apple M5 Pro",
+    "false_positives": 0,
+    "generated_wall_ns": 1798538591109537000,
+    "host": "Jaretts-MacBook-Pro.local",
+    "kind": "meta",
+    "max_detection_to_revert_ms": 7460.874,
+    "measurement_note": "detection_to_revert_ms spans tamper chmod through one protection.py --count 1 subprocess completing blue revert",
+    "median_detection_to_revert_ms": 818.543,
+    "missed": 0,
+    "trials": 50,
+    "zeroknows_concurrent_inference": "out_of_scope:staccDOTsol/zeroknows-local-router@f6cb911a"
+  },
+  "protection_loop_report_excerpt": {
+    "mode": "defen",
+    "settings_verified": "verified"
+  }
+}
